@@ -1,4 +1,4 @@
-﻿using UzayİstasyonuKrizYönetimSistemi;
+﻿using UzayIstasyonuKrizYonetimSistemi;
 
 namespace UzayIstasyonuKrizYonetimSistemi;
 

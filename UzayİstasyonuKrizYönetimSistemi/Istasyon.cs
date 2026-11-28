@@ -5,7 +5,7 @@ using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace UzayİstasyonuKrizYönetimSistemi
+namespace UzayIstasyonuKrizYonetimSistemi
 {
     public class Istasyon
     {
@@ -18,9 +18,10 @@ namespace UzayİstasyonuKrizYönetimSistemi
 
         public int ModulSayisi { get => modulSayisi; }
         public int OlaySayisi { get => olaySayisi; }
+        public decimal MudahaleButcesi => mudahaleButcesi;
         public int AktifOlay;
         public int CozulenOlay;
-       
+
 
         public void ModulListele()
         {
@@ -38,89 +39,74 @@ namespace UzayİstasyonuKrizYönetimSistemi
             }
         }
 
-        public void ModulEkle(IstasyonModulu istasyonModulu)
+        public bool ModulEkle(IstasyonModulu istasyonModulu)
         {
-            if (modulSayisi > 0)
+            if (istasyonModulu == null)
             {
-                for (int i = 0; i < modulSayisi; i++)
+                Console.WriteLine("Lütfen geçerli bir moül kodu giriniz!");
+                return false;
+            }
+            for (int i = 0; i < modulSayisi; i++)
+            {
+                if (moduller[i].ModulKodu == istasyonModulu.ModulKodu)
                 {
-                    if (moduller[i].ModulKodu == istasyonModulu.ModulKodu)
-                    {
-                        Console.WriteLine($"{istasyonModulu.ModulKodu} daha önce eklenmiş.\nBaşka bir kod kullanınız!");
-                        return;
-                    }
+                    Console.WriteLine($"Bu modül kodu daha önce kullanıldı");
+                    return false;
                 }
             }
-            if (modulSayisi < 10)
+            if (modulSayisi >= moduller.Length)
             {
-                for (int i = 0; i <= modulSayisi; i++)
-                {
-                    if (moduller[i] == null)
-                    {
-                        moduller[i] = istasyonModulu;
-                        modulSayisi++;
-                        return;
-                    }
-                }
+                Console.WriteLine($"Sadece {moduller.Length} modül eklenebilir!");
+                return false;
             }
-            else
-            {
-                Console.WriteLine($"Sadece {moduller.Length} modul eklenebilir!");
-                return;
-            }
+
+            moduller[modulSayisi] = istasyonModulu;
+            modulSayisi++;
+            return true;
+
         }
 
-        public void OlayEkle(Olay olay)
+        public bool OlayEkle(Olay olay)
         {
-            if (olaySayisi > 0)
+            if (olay.IstasyonModulu == null)
             {
-                for (int i = 0; i < olaySayisi; i++)
+                Console.WriteLine("Lütfen geçerli bir modül kodu giriniz!");
+                return false;
+            }
+            for (int i = 0; i < olaySayisi; i++)
+            {
+                if (olaylar[i].OlayId == olay.OlayId)
                 {
-                    if (olaylar[i].OlayId == olay.OlayId)
-                    {
-                        Console.WriteLine($"Bu olayı daha önce eklediniz. Lütfen başka bir olay giriniz!");
-                        return;
-                    }
-                    if (olaylar[i].IstasyonModulu?.ModulKodu == null)
-                    {
-                        Console.WriteLine("Lütfen geçerli bir modül kodu giriniz!");
-                        return;
-                    }
+                    Console.WriteLine($"Bu olay id daha önce kullanıldı!");
+                    return false;
                 }
+            }
 
-            }
-            if (olaySayisi < 50)
+            if (olaySayisi >= olaylar.Length)
             {
-                for (int i = 0; i <= olaySayisi; i++)
-                {
-                    if (olaylar[i] == null)
-                    {
-                        olaylar[i] = olay;
-                        olaySayisi++;
-                        return;
-                    }
-                }
+                Console.WriteLine($"Sadece {olaylar.Length} olay eklenebilir!");
+                return false;
             }
-            else
-            {
-                Console.WriteLine($"Sadece {olaylar.Length} modul eklenebilir!");
-                return;
-            }
+            olaylar[olaySayisi] = olay;
+            olaySayisi++;
+            return true;
         }
-        
+
         public void AktifKrizleriGoruntule()
         {
             for (int i = 0; i < olaySayisi; i++)
             {
                 if (!olaylar[i].CozulduMu)
                 {
-                    Console.WriteLine($"Olay: {olaylar[i].OlayAdi} Modül: {olaylar[i].IstasyonModulu?.ModulAdi} Risk: ??");
+                    Console.WriteLine($"Olay: {olaylar[i].OlayAdi} Modül: {olaylar[i].IstasyonModulu?.ModulAdi} Risk: {RiskGetir(olaylar[i])}");
                 }
             }
         }
 
         public void AktifKrizler()
         {
+            AktifOlay = 0;
+            CozulenOlay = 0;
             for (int i = 0; i < olaySayisi; i++)
             {
                 if (!olaylar[i].CozulduMu)
@@ -130,38 +116,124 @@ namespace UzayİstasyonuKrizYönetimSistemi
             }
         }
 
-        public void ModulAra(string modul)
+        public IstasyonModulu? ModulBul(string kod)
         {
-            string ara = modul.Trim().ToUpper();
-            for (int i = 0;i < modulSayisi;i++)
-            { 
-                if (moduller[i].ModulKodu.Contains(ara))
-                {
-                    Console.WriteLine($"Modül Adı: {moduller[i].ModulAdi}\n");
-                    return;
-                }
+            string aranan = kod.Trim().ToUpper();
+            for (int i = 0; i < modulSayisi; i++)
+                if (moduller[i].ModulKodu.ToUpper() == aranan)
+                    return moduller[i];
+            return null;
+        }
+
+        public Olay? OlayBul(int id)
+        {
+            for (int i=0; i < olaySayisi; i++)
+                if (olaylar[i].OlayId == id)
+                    return olaylar[i];
+            return null;
+        }
+
+        public int RiskGetir(Olay olay)
+        {
+            if (olay.IstasyonModulu == null) return 0;
+            return olay.RiskHesapla(olay.IstasyonModulu);
+        }
+
+        public void KrizeMudahaleEt(int olayId)
+        {
+            Olay? olay = OlayBul(olayId);
+            if (olay == null)
+            {
+                Console.WriteLine("Bu id ile olay bulunamadı!");
+                return;
             }
-            Console.WriteLine("Modül bulunamadı!");
+            if (olay.CozulduMu)
+            {
+                Console.WriteLine("Bu olay zaten çözülmüş");
+                return;
+            }
+            if (olay.IstasyonModulu == null)
+            {
+                Console.WriteLine("Olayın modülü yok!");
+                return;
+            }
+
+            int maliyet = olay.MaliyetHesapla();
+            if (maliyet > mudahaleButcesi)
+            {
+                Console.WriteLine($"Yetersiz bütçe! Gerekli: {maliyet}, Kalan: {mudahaleButcesi}");
+                return;
+            }
+
+            olay.MudahaleEt(olay.IstasyonModulu);
+            olay.CozulduMu = true;
+            mudahaleButcesi -= maliyet;
+            Console.WriteLine($"{olay.OlayAdi} çözüldü. Harcanan: {maliyet}, Kalan bütçe: {mudahaleButcesi}");
+        }
+
+        public void RiskSiralamasi()
+        {
+            Olay[] aktif = new Olay[olaySayisi];
+            int adet = 0;
+            for (int i = 0; i < olaySayisi; i++)
+                if (!olaylar[i].CozulduMu)
+                    aktif[adet++] = olaylar[i];
+
+            if (adet == 0)
+            {
+                Console.WriteLine("Aktif kriz yok");
+                return;
+            }
+
+            for (int i = 0; i < adet - 1; i++)
+                for (int j = 0; j < adet - 1 - i; j++)
+                    if (RiskGetir(aktif[j]) < RiskGetir(aktif[j + 1]))
+                    {
+                        Olay gecici = aktif[j];
+                        aktif[j] = aktif[j + 1];
+                        aktif[j + 1] = gecici;
+                    }
+
+            for (int i = 0; i < adet; i++)
+                Console.WriteLine($"{i + 1}. {aktif[i].OlayAdi} - {aktif[i].IstasyonModulu?.ModulAdi} - Risk: {RiskGetir(aktif[i])}");
+        }
+
+        public Olay? EnRiskliOlay()
+        {
+            Olay? enRiskli = null;
+            int enYuksek = -1;
+            for (int i = 0; i < olaySayisi; i++)
+            {
+                if (olaylar[i].CozulduMu) continue;
+                int risk = RiskGetir(olaylar[i]);
+                if (risk > enYuksek) { enYuksek = risk; enRiskli = olaylar[i]; }
+            }
+            return enRiskli;
         }
 
         public double OrtalamaOksijen()
         {
-            int toplamOksijen=0;
-            for(int i = 0; i<modulSayisi;i++)
-            { 
+            if (modulSayisi == 0) return 0;
+            int toplamOksijen = 0;
+            for (int i = 0; i < modulSayisi; i++)
+            {
                 toplamOksijen += moduller[i].OksijenSeviyesi;
             }
-            return Convert.ToDouble(toplamOksijen / modulSayisi);
+            return (double)toplamOksijen / modulSayisi;
         }
+
         public double OrtalamaEnerji()
         {
+            if (modulSayisi == 0) return 0;
             int toplamEnerji = 0;
             for (int i = 0; i < modulSayisi; i++)
             {
                 toplamEnerji += moduller[i].EnerjiSeviyesi;
             }
-           return (Convert.ToDouble(toplamEnerji / modulSayisi));
+            return (double)toplamEnerji / modulSayisi;
 
         }
+
+
     }
 }

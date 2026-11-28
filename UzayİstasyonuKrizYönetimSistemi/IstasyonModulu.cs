@@ -1,5 +1,4 @@
-﻿
-namespace UzayİstasyonuKrizYönetimSistemi
+﻿namespace UzayIstasyonuKrizYonetimSistemi
 {
     public class IstasyonModulu
     {

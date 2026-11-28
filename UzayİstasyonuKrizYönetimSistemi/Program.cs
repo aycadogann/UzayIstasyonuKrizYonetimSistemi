@@ -1,6 +1,6 @@
 ﻿using System.Text;
 using UzayIstasyonuKrizYonetimSistemi;
-using UzayİstasyonuKrizYönetimSistemi;
+
 
 string secim, modulAra;
 Istasyon istasyon = new Istasyon();
@@ -41,7 +41,7 @@ do
     Console.WriteLine("8.Modül Ara");
     Console.WriteLine("0.Çıkış");
     Console.Write("\nSeçiminizi giriniz:");
-    secim = Console.ReadLine();
+    secim = Console.ReadLine() ?? "0";
 
     switch (secim)
     {
@@ -49,50 +49,79 @@ do
             istasyon.ModulListele();
             break;
         case "2":
-            istasyon.ModulEkle(istasyonModulu2);
-            istasyonModulu2.DurumGoster();
-
-            //Console.Write("Modul kodu giriniz: ");
-            //string modulKodu = Console.ReadLine();
-            //Console.Write("Modul adı giriniz: ");
-            //string modulAdi = Console.ReadLine();
-            //IstasyonModulu istasyonModul = new IstasyonModulu(modulKodu, modulAdi);
-            //istasyon.ModulEkle(istasyonModul);
-            //istasyonModul.DurumGoster();
-
-            break;
+            {
+                Console.Write("Modül kodu giriniz: ");
+                string modulKodu = Console.ReadLine().Trim().ToUpper();
+                Console.Write("Modul adı giriniz: ");
+                string modulAdi = Console.ReadLine().Trim().ToUpper();
+                IstasyonModulu istasyonModul = new IstasyonModulu(modulKodu, modulAdi);
+                istasyonModul.AktifMi = true;
+                istasyon.ModulEkle(istasyonModul);
+                istasyonModul.DurumGoster();
+                break;
+            }
         case "3":
-            //istasyon.OlayEkle(yanginOlayi);
-            //yanginOlayi.BilgiGoster();
+            {
+                Console.Write("\nModül Kodu giriniz: ");
+                IstasyonModulu? modul = istasyon.ModulBul(Console.ReadLine() ?? "");
+                if (modul == null)
+                {
+                    Console.WriteLine("Böyle bir modül yok!");
+                    break;
+                }
+                Console.WriteLine("Olay türü (1-Yangın, 2-Oksijen Kaçağı, 3-Enerji Arızası): ");
+                string tur = Console.ReadLine() ?? "";
 
-            Console.Write("\nModül Kodu giriniz: ");
-            string modulKod = Console.ReadLine();
-            Console.Write("Olay adı giriniz: ");
-            string olayAdi = Console.ReadLine();
-            Console.Write("Olay id giriniz: ");
-            int olayid = Convert.ToInt32(Console.ReadLine());
-            Console.Write("Şiddet giriniz: ");
-            int siddet = Convert.ToInt32(Console.ReadLine());
-            Olay olay = new Olay(olayid, olayAdi);
-            olay.IstasyonModulu.ModulKodu = modulKod;
-            olay.Siddet = siddet;
-            istasyon.OlayEkle(olay);
-            olay.BilgiGoster();
-            break;
+                Console.Write("Olay Id giriniz: ");
+                if (!int.TryParse(Console.ReadLine(), out int yeniId))
+                {
+                    Console.WriteLine("Geçersiz id!");
+                    break;
+                }
+                Console.Write("Şiddet giriniz (1-5): ");
+                if (!int.TryParse(Console.ReadLine(), out int siddet) || siddet < 1 || siddet > 5)
+                {
+                    Console.WriteLine("Siddet 1-5 arası olmalı!");
+                    break;
+                }
+                Olay olay;
+                if (tur == "1") olay = new YanginOlayi(yeniId);
+                else if (tur == "2") olay = new OksijenKacagi(yeniId);
+                else if (tur == "3") olay = new EnerjiArizasi(yeniId);
+                else { Console.WriteLine("Geçersiz tür!"); break; }
+
+                olay.IstasyonModulu = modul;
+                olay.Siddet = siddet;
+                if (istasyon.OlayEkle(olay))
+                {
+                    olay.EtkiUygula(modul);   
+                    olay.BilgiGoster();
+                }
+                break;
+            }
         case "4":
             istasyon.AktifKrizleriGoruntule();
             break;
         case "5":
-            break;
+            {
+                istasyon.AktifKrizleriGoruntule();
+                Console.Write("Müdahale edilecek olay id: ");
+                if (int.TryParse(Console.ReadLine(), out int mudahaleId))
+                    istasyon.KrizeMudahaleEt(mudahaleId);
+                else
+                    Console.WriteLine("Geçersiz id!");
+                break;
+            }
         case "6":
+            istasyon.RiskSiralamasi(); 
             break;
         case "7":
             Console.WriteLine(Rapor());
             break;
         case "8":
-            Console.Write("\nLütfen bir modül adı giriniz: ");
+            Console.Write("\nLütfen bir modül kodu giriniz: ");
             modulAra = Console.ReadLine();
-            istasyon.ModulAra(modulAra);
+            istasyon.ModulBul(modulAra);
             break;
         default:
             break;
@@ -101,11 +130,12 @@ do
 while (secim != "0");
 
 
-
+//devam etmek istiyor musun diye sor
 
 
 string Rapor()
 {
+    Olay? enRiskli = istasyon.EnRiskliOlay();
     istasyon.AktifKrizler();
     StringBuilder sb = new StringBuilder();
     sb.AppendLine("");
@@ -117,16 +147,31 @@ string Rapor()
     sb.AppendLine($"Aktif Olay:  {istasyon.AktifOlay}");
     sb.AppendLine($"Çözülen Olay: {istasyon.CozulenOlay} ");
     sb.AppendLine("");
-    sb.AppendLine($"Ortalama Oksijen: %{(istasyon.OrtalamaOksijen())}");
-    sb.AppendLine($"Ortalama Enerji: %{(istasyon.OrtalamaEnerji())}");
-    //sb.AppendLine($"Ortalama Oksijen: {(istasyon.OrtalamaOksijen()):P0}");
-    //sb.AppendLine($"Ortalama Enerji: {(istasyon.OrtalamaEnerji()):P0}");
-    sb.AppendLine("Kalan Bütçe: ");
+    sb.AppendLine($"Ortalama Oksijen: %{(istasyon.OrtalamaOksijen()):F2)}");
+    sb.AppendLine($"Ortalama Enerji: %{(istasyon.OrtalamaEnerji()):F2)}");
+    sb.AppendLine($"Kalan Bütçe: {istasyon.MudahaleButcesi}");
     sb.AppendLine("");
-    sb.AppendLine("En Riskli Modül");
-    sb.AppendLine("En Yüksek Risk: ");
+    sb.AppendLine($"En Riskli Modül: {enRiskli?.IstasyonModulu?.ModulAdi ?? "-"}");
+    sb.AppendLine($"En Yüksek Risk: {(enRiskli==null ? "-" : istasyon.RiskGetir(enRiskli).ToString())}");
     sb.AppendLine("");
     sb.AppendLine(new string('=', 40));
     string rapor = sb.ToString();
     return rapor;
 }
+
+
+//Console.Write("\nModül Kodu giriniz: ");
+//string modulKod = Console.ReadLine();
+//Console.Write("Olay adı giriniz: ");
+//string olayAdi = Console.ReadLine();
+//Console.Write("Olay id giriniz: ");
+//int olayid = Convert.ToInt32(Console.ReadLine());
+////int olayid = int.TryParse(Console.ReadLine());
+////int.TryParse kullan
+//Console.Write("Şiddet giriniz: ");
+//int siddet = Convert.ToInt32(Console.ReadLine());
+//Olay olay = new Olay(olayid, olayAdi);
+//olay.IstasyonModulu.ModulKodu = modulKod; //burada çöküyor
+//olay.Siddet = siddet;
+//istasyon.OlayEkle(olay);
+//olay.BilgiGoster();
