@@ -45,15 +45,18 @@ do
 
     switch (secim)
     {
+        case "0":
+            Console.WriteLine("Çıkış yapılıyor");
+            break;
         case "1":
             istasyon.ModulListele();
             break;
         case "2":
             {
                 Console.Write("Modül kodu giriniz: ");
-                string modulKodu = Console.ReadLine().Trim().ToUpper();
+                string modulKodu = (Console.ReadLine()?.Trim().ToUpper()) ?? "";
                 Console.Write("Modul adı giriniz: ");
-                string modulAdi = Console.ReadLine().Trim().ToUpper();
+                string modulAdi = (Console.ReadLine()?.Trim().ToUpper()) ?? "";
                 IstasyonModulu istasyonModul = new IstasyonModulu(modulKodu, modulAdi);
                 istasyonModul.AktifMi = true;
                 istasyon.ModulEkle(istasyonModul);
@@ -94,7 +97,7 @@ do
                 olay.Siddet = siddet;
                 if (istasyon.OlayEkle(olay))
                 {
-                    olay.EtkiUygula(modul);   
+                    olay.EtkiUygula(modul);
                     olay.BilgiGoster();
                 }
                 break;
@@ -113,19 +116,29 @@ do
                 break;
             }
         case "6":
-            istasyon.RiskSiralamasi(); 
+            istasyon.RiskSiralamasi();
             break;
         case "7":
             Console.WriteLine(Rapor());
             break;
         case "8":
             Console.Write("\nLütfen bir modül kodu giriniz: ");
-            modulAra = Console.ReadLine();
+            modulAra = (Console.ReadLine()?.ToUpper()) ?? "";
             istasyon.ModulBul(modulAra);
             break;
         default:
+            Console.WriteLine("Geçersiz seçim");
             break;
     }
+    
+    if (secim != "0")
+    {
+        Console.Write("\nDevam etmek istiyor musunuz? (E/H)");
+        string devam=(Console.ReadLine()?.ToUpper()) ?? "";
+        if(devam!="E")
+            secim = "0";
+    }
+
 }
 while (secim != "0");
 
@@ -152,26 +165,10 @@ string Rapor()
     sb.AppendLine($"Kalan Bütçe: {istasyon.MudahaleButcesi}");
     sb.AppendLine("");
     sb.AppendLine($"En Riskli Modül: {enRiskli?.IstasyonModulu?.ModulAdi ?? "-"}");
-    sb.AppendLine($"En Yüksek Risk: {(enRiskli==null ? "-" : istasyon.RiskGetir(enRiskli).ToString())}");
+    sb.AppendLine($"En Yüksek Risk: {(enRiskli == null ? "-" : istasyon.RiskGetir(enRiskli).ToString())}");
     sb.AppendLine("");
     sb.AppendLine(new string('=', 40));
     string rapor = sb.ToString();
     return rapor;
 }
 
-
-//Console.Write("\nModül Kodu giriniz: ");
-//string modulKod = Console.ReadLine();
-//Console.Write("Olay adı giriniz: ");
-//string olayAdi = Console.ReadLine();
-//Console.Write("Olay id giriniz: ");
-//int olayid = Convert.ToInt32(Console.ReadLine());
-////int olayid = int.TryParse(Console.ReadLine());
-////int.TryParse kullan
-//Console.Write("Şiddet giriniz: ");
-//int siddet = Convert.ToInt32(Console.ReadLine());
-//Olay olay = new Olay(olayid, olayAdi);
-//olay.IstasyonModulu.ModulKodu = modulKod; //burada çöküyor
-//olay.Siddet = siddet;
-//istasyon.OlayEkle(olay);
-//olay.BilgiGoster();
