@@ -11,7 +11,7 @@
 
         public IstasyonModulu? IstasyonModulu { get; set; }
 
-        public Olay(int olayid, string olayAdi)
+        public Olay(int olayid,string olayAdi)
         {
             OlayId = olayid;
             OlayAdi = olayAdi;

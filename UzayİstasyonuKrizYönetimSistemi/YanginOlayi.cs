@@ -4,7 +4,7 @@ namespace UzayIstasyonuKrizYonetimSistemi;
 
 internal class YanginOlayi : Olay
 {
-    public YanginOlayi(int olayid) : base(olayid, "Yangın Olayı")
+    public YanginOlayi(int olayid) : base(olayid,"Yangın Olayı")
     {
     }
 

@@ -56,11 +56,15 @@ do
                 Console.Write("Modül kodu giriniz: ");
                 string modulKodu = (Console.ReadLine()?.Trim().ToUpper()) ?? "";
                 Console.Write("Modul adı giriniz: ");
-                string modulAdi = (Console.ReadLine()?.Trim().ToUpper()) ?? "";
+                string modulAdi = (Console.ReadLine()?.Trim()) ?? "";
                 IstasyonModulu istasyonModul = new IstasyonModulu(modulKodu, modulAdi);
                 istasyonModul.AktifMi = true;
-                istasyon.ModulEkle(istasyonModul);
-                istasyonModul.DurumGoster();
+                var sonuc=istasyon.ModulEkle(istasyonModul);
+                if (sonuc)
+                {
+                    Console.WriteLine("\nModül ekleme başarılı");
+                    istasyonModul.DurumGoster();
+                }
                 break;
             }
         case "3":
@@ -124,18 +128,28 @@ do
         case "8":
             Console.Write("\nLütfen bir modül kodu giriniz: ");
             modulAra = (Console.ReadLine()?.ToUpper()) ?? "";
-            istasyon.ModulBul(modulAra);
-            break;
+            var bulunanModul = istasyon.ModulBul(modulAra);
+            if (bulunanModul != null)
+            {
+                Console.WriteLine("Modül bulundu!");
+                Console.WriteLine($"{bulunanModul?.ModulKodu} - {bulunanModul?.ModulAdi} - Oksijen Seviyesi: {bulunanModul?.OksijenSeviyesi} - Enerji Seviyesi: {bulunanModul?.EnerjiSeviyesi}");
+
+            }
+            else
+            {
+                Console.WriteLine("Modül bulunamadı");
+            }
+                break;
         default:
             Console.WriteLine("Geçersiz seçim");
             break;
     }
-    
+
     if (secim != "0")
     {
         Console.Write("\nDevam etmek istiyor musunuz? (E/H)");
-        string devam=(Console.ReadLine()?.ToUpper()) ?? "";
-        if(devam!="E")
+        string devam = (Console.ReadLine()?.ToUpper()) ?? "";
+        if (devam != "E")
             secim = "0";
     }
 
@@ -160,8 +174,8 @@ string Rapor()
     sb.AppendLine($"Aktif Olay:  {istasyon.AktifOlay}");
     sb.AppendLine($"Çözülen Olay: {istasyon.CozulenOlay} ");
     sb.AppendLine("");
-    sb.AppendLine($"Ortalama Oksijen: %{(istasyon.OrtalamaOksijen()):F2)}");
-    sb.AppendLine($"Ortalama Enerji: %{(istasyon.OrtalamaEnerji()):F2)}");
+    sb.AppendLine($"Ortalama Oksijen: %{istasyon.OrtalamaOksijen():F2}");
+    sb.AppendLine($"Ortalama Enerji: %{istasyon.OrtalamaEnerji():F2}");
     sb.AppendLine($"Kalan Bütçe: {istasyon.MudahaleButcesi}");
     sb.AppendLine("");
     sb.AppendLine($"En Riskli Modül: {enRiskli?.IstasyonModulu?.ModulAdi ?? "-"}");
