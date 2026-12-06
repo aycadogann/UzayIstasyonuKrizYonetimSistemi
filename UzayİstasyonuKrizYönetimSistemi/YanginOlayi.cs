@@ -11,6 +11,8 @@ internal class YanginOlayi : Olay
     public override int RiskHesapla(IstasyonModulu modul)
     {
         int risk = Siddet * 15 + (100 - modul.OksijenSeviyesi) / 4;
+        if(risk>100)
+            return 100;
         return risk;
     }
 

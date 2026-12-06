@@ -43,7 +43,7 @@ namespace UzayIstasyonuKrizYonetimSistemi
         {
             if (istasyonModulu == null)
             {
-                Console.WriteLine("Lütfen geçerli bir moül kodu giriniz!");
+                Console.WriteLine("Lütfen geçerli bir modül kodu giriniz!");
                 return false;
             }
             for (int i = 0; i < modulSayisi; i++)

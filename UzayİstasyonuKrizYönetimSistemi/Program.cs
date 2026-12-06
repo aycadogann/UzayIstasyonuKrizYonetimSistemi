@@ -5,19 +5,26 @@ using UzayIstasyonuKrizYonetimSistemi;
 string secim, modulAra;
 Istasyon istasyon = new Istasyon();
 IstasyonModulu istasyonModulu1 = new IstasyonModulu("A01", "Yaşam Alanı", 95, 90);
+istasyonModulu1.AktifMi = true;
 IstasyonModulu istasyonModulu2 = new IstasyonModulu("B02", "Bilim Laboratuvarı", 80, 75);
+istasyonModulu2.AktifMi = true;
 IstasyonModulu istasyonModulu3 = new IstasyonModulu("C03", "Enerji Merkezi", 100, 60);
+istasyonModulu3.AktifMi = true;
 IstasyonModulu istasyonModulu4 = new IstasyonModulu("D04", "Tarım Ünitesi", 70, 85);
+istasyonModulu4.AktifMi = true;
 
 Olay yanginOlayi = new YanginOlayi(2);
 yanginOlayi.IstasyonModulu = istasyonModulu1;
 yanginOlayi.CozulduMu = false;
+yanginOlayi.Siddet = 1;
 Olay oksijenKacagi = new OksijenKacagi(1);
 oksijenKacagi.IstasyonModulu = istasyonModulu2;
 oksijenKacagi.CozulduMu = false;
+oksijenKacagi.Siddet = 5;
 Olay enerjiArizasi = new EnerjiArizasi(3);
 enerjiArizasi.IstasyonModulu = istasyonModulu4;
 enerjiArizasi.CozulduMu = true;
+enerjiArizasi.Siddet = 3;
 
 istasyon.ModulEkle(istasyonModulu1);
 istasyon.ModulEkle(istasyonModulu2);

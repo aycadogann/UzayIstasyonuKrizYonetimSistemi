@@ -12,9 +12,7 @@ internal class OksijenKacagi:Olay
     {
         int risk = Siddet * 15 + (100 - modul.OksijenSeviyesi) / 2;
         if (risk>100)
-        {
             return 100;
-        }
         return risk;
     }
     public override int MaliyetHesapla()
